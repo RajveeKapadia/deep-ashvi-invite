@@ -11,12 +11,16 @@
 html,body{height:100%}
 body{background:#6fa5a5;color:#2f4444;font-family:Marcellus,Georgia,serif;text-align:center}
 
-/* Video screen - true fullscreen */
-#video-screen{width:100%;height:100vh;height:100svh;overflow:hidden;background:#000}
+/* Video screen - true fullscreen, stays fixed while scrolling */
+#video-screen{position:fixed;top:0;left:0;width:100%;height:100vh;height:100svh;overflow:hidden;background:#000;z-index:0}
 video{display:block;width:100%;height:100%;object-fit:cover}
 
-/* Details screen */
+/* Details screen sits below, on top of the fixed video */
 #details{
+  position:relative;
+  z-index:1;
+  margin-top:100vh;
+  margin-top:100svh;
   display:flex;
   align-items:center;
   justify-content:center;
@@ -46,7 +50,7 @@ a:focus-visible{outline:3px solid #2f4444;outline-offset:3px}
   a{margin-top:4px}
 }
 </style>
-<noscript><style>#details[hidden]{display:flex}</style></noscript>
+
 </head>
 <body>
 <main>
@@ -54,10 +58,10 @@ a:focus-visible{outline:3px solid #2f4444;outline-offset:3px}
     <video id="video" src="Deep_Ashvi.mp4" autoplay playsinline muted preload="auto" aria-label="Invitation video"></video>
   </section>
 
-  <section id="details" hidden>
+  <section id="details">
     <div class="card">
       <p class="blessing">|| Shri Ganeshay Namaha ||</p>
-      <p class="invite">We Cordially Invite You to the Ring Ceremony of</p>
+      <p class="invite">The Kapadia and Thesiya families request the pleasure of your presence at the Ring Ceremony of</p>
       <h1>Deep &amp; Ashvi</h1>
       <dl>
         <dt>Date</dt><dd>17 January 2027</dd>
@@ -71,30 +75,14 @@ a:focus-visible{outline:3px solid #2f4444;outline-offset:3px}
 <script>
 const video = document.getElementById('video');
 const details = document.getElementById('details');
-let playCount = 0;
-
-function scrollToDetails() {
-  details.hidden = false;
-  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-  if (video.webkitDisplayingFullscreen) video.webkitExitFullscreen();
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  setTimeout(() => details.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }), 800);
-}
 
 video.addEventListener('ended', () => {
-  playCount++;
-  if (playCount < 2) {
-    // play a second time
-    video.currentTime = 0;
-    video.play();
-  } else {
-    // after 2nd play, scroll to details
-    scrollToDetails();
-  }
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(() => details.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }), 600);
 });
 
 video.addEventListener('error', () => {
-  details.hidden = false;
+  details.scrollIntoView({ behavior: 'auto' });
 });
 </script>
 </body>
