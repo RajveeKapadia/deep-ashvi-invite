@@ -8,10 +8,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Pinyon+Script&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#6fa5a5;color:#2f4444;font-family:Marcellus,Georgia,serif;text-align:center;margin:0;padding:0}
-.screen{display:flex;align-items:center;justify-content:center}
-video{display:block;width:100%;height:auto}
-#details{padding:max(24px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));background:linear-gradient(#d9f3fc,#fdf8ef)}
+html,body{height:100%}
+body{background:#6fa5a5;color:#2f4444;font-family:Marcellus,Georgia,serif;text-align:center}
+#video-screen{width:100%;height:100vh;height:100svh;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#000}
+video{display:block;width:100%;height:100%;object-fit:cover}
+#details{padding:max(24px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));background:linear-gradient(#d9f3fc,#fdf8ef);display:flex;align-items:center;justify-content:center;min-height:100vh;min-height:100svh}
 #details[hidden]{display:none}
 .card{width:100%;max-width:520px}
 .blessing{font-size:1rem;margin-bottom:32px}
@@ -37,8 +38,8 @@ a:focus-visible{outline:3px solid #2f4444;outline-offset:3px}
 </head>
 <body>
 <main>
-  <section class="screen">
-    <video id="video" src="Deep_Ashvi.mp4" autoplay playsinline muted preload="auto" aria-label="Invitation video"></video>
+  <section id="video-screen">
+    <video id="video" src="Deep_Ashvi.mp4" autoplay playsinline muted loop preload="auto" aria-label="Invitation video"></video>
   </section>
 
   <section class="screen" id="details" hidden>
@@ -58,17 +59,25 @@ a:focus-visible{outline:3px solid #2f4444;outline-offset:3px}
 <script>
 const video = document.getElementById('video');
 const details = document.getElementById('details');
-function showDetails(scroll) {
+let scrolled = false;
+
+function showDetails() {
   details.hidden = false;
-  if (!scroll) return;
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   if (video.webkitDisplayingFullscreen) video.webkitExitFullscreen();
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  setTimeout(() => details.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }), 300);
+  setTimeout(() => details.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }), 800);
 }
-video.addEventListener('ended', () => showDetails(true));
-// If the video cannot load, guests still get the details.
-video.addEventListener('error', () => showDetails(false));
+
+video.addEventListener('ended', () => {
+  if (!scrolled) {
+    scrolled = true;
+    video.loop = false;
+    showDetails();
+  }
+});
+
+video.addEventListener('error', () => showDetails());
 </script>
 </body>
 </html>
