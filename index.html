@@ -51,7 +51,7 @@ a:focus-visible{outline:3px solid #2f4444;outline-offset:3px}
 <body>
 <main>
   <section id="video-screen">
-    <video id="video" src="Deep_Ashvi.mp4" autoplay playsinline muted loop preload="auto" aria-label="Invitation video"></video>
+    <video id="video" src="Deep_Ashvi.mp4" autoplay playsinline muted preload="auto" aria-label="Invitation video"></video>
   </section>
 
   <section id="details" hidden>
@@ -71,17 +71,26 @@ a:focus-visible{outline:3px solid #2f4444;outline-offset:3px}
 <script>
 const video = document.getElementById('video');
 const details = document.getElementById('details');
-let scrolled = false;
+let playCount = 0;
 
-video.addEventListener('ended', () => {
-  if (scrolled) return;
-  scrolled = true;
-  video.loop = false;
+function scrollToDetails() {
   details.hidden = false;
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   if (video.webkitDisplayingFullscreen) video.webkitExitFullscreen();
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   setTimeout(() => details.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }), 800);
+}
+
+video.addEventListener('ended', () => {
+  playCount++;
+  if (playCount < 2) {
+    // play a second time
+    video.currentTime = 0;
+    video.play();
+  } else {
+    // after 2nd play, scroll to details
+    scrollToDetails();
+  }
 });
 
 video.addEventListener('error', () => {
