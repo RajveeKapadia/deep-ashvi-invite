@@ -8,9 +8,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Pinyon+Script&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#6fa5a5;color:#2f4444;font-family:Marcellus,Georgia,serif;text-align:center}
-.screen{min-height:100vh;min-height:100svh;display:flex;align-items:center;justify-content:center}
-video{display:block;width:min(100%,calc(100vh * 1056 / 1632));width:min(100%,calc(100svh * 1056 / 1632));height:auto;aspect-ratio:1056/1632}
+body{background:#6fa5a5;color:#2f4444;font-family:Marcellus,Georgia,serif;text-align:center;margin:0;padding:0}
+.screen{display:flex;align-items:center;justify-content:center}
+video{display:block;width:100%;height:auto}
 #details{padding:max(24px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));background:linear-gradient(#d9f3fc,#fdf8ef)}
 #details[hidden]{display:none}
 .card{width:100%;max-width:520px}
@@ -38,7 +38,7 @@ a:focus-visible{outline:3px solid #2f4444;outline-offset:3px}
 <body>
 <main>
   <section class="screen">
-    <video id="video" src="Deep_Ashvi.mp4#t=0.001" controls playsinline preload="metadata" aria-label="Invitation video"></video>
+    <video id="video" src="Deep_Ashvi.mp4" autoplay playsinline muted preload="auto" aria-label="Invitation video"></video>
   </section>
 
   <section class="screen" id="details" hidden>
