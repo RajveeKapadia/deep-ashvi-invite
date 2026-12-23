@@ -8,36 +8,38 @@
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Pinyon+Script&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-snap-type:y mandatory;overflow-y:scroll}
+
+/* Always block all scrolling — JS will switch pages by showing/hiding */
+html,body{height:100%;overflow:hidden;touch-action:none}
 body{font-family:Marcellus,Georgia,serif;text-align:center}
 
-/* Lock scroll during video — only JS will unlock it */
-html.locked{overflow:hidden;touch-action:none}
+/* Both pages take full viewport, stacked */
+#video-screen,#details{
+  position:fixed;
+  top:0;left:0;
+  width:100%;
+  height:100%;
+  transition:opacity .8s ease;
+}
 
 /* Page 1 — video */
-#video-screen{
-  position:relative;
-  width:100%;
-  height:100vh;
-  height:100svh;
-  scroll-snap-align:start;
-  overflow:hidden;
-  background:#000;
-}
+#video-screen{background:#000;z-index:1}
 video{display:block;width:100%;height:100%;object-fit:cover}
 
-/* Page 2 — invitation card */
+/* Page 2 — invitation card, hidden until video ends */
 #details{
-  scroll-snap-align:start;
+  z-index:0;
+  opacity:0;
+  pointer-events:none;
   display:flex;
   align-items:center;
   justify-content:center;
-  min-height:100vh;
-  min-height:100svh;
   padding:max(24px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));
-  background:linear-gradient(160deg,#5b9abf,#7eb8d4,#a8d4e8,#c5e4f0,#a8c8e0);
+  background:linear-gradient(160deg,#8bbfd8,#a4d0e4,#bde0ef,#d0eaf5,#bcd6ea);
   color:#1a3a4a;
 }
+#details.visible{opacity:1;pointer-events:auto;z-index:2}
+
 .card{width:100%;max-width:520px}
 .blessing{font-size:1rem;margin-bottom:32px;color:#1e4d66;letter-spacing:.08em}
 .invite{font-size:1.1rem;line-height:1.7;max-width:28ch;margin:0 auto;color:#1a3a4a}
@@ -82,19 +84,25 @@ a:focus-visible{outline:3px solid #1a3a4a;outline-offset:3px}
 <script>
 const video = document.getElementById('video');
 const details = document.getElementById('details');
-const html = document.documentElement;
 
-// Lock scroll on load — user cannot manually scroll
-html.classList.add('locked');
+// Block all scroll/swipe attempts everywhere
+function blockScroll(e){ e.preventDefault(); }
+document.addEventListener('wheel',       blockScroll, { passive: false });
+document.addEventListener('touchmove',   blockScroll, { passive: false });
+document.addEventListener('keydown', (e) => {
+  if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key))
+    e.preventDefault();
+});
 
-function unlockAndScroll() {
-  html.classList.remove('locked');
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  setTimeout(() => details.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }), 600);
+function showInvite() {
+  // Fade out video screen, fade in details — no scrolling at all
+  setTimeout(() => {
+    details.classList.add('visible');
+  }, 600);
 }
 
-video.addEventListener('ended', unlockAndScroll);
-video.addEventListener('error', unlockAndScroll);
+video.addEventListener('ended', showInvite);
+video.addEventListener('error', showInvite);
 </script>
 </body>
 </html>
